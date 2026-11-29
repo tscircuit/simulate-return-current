@@ -6,6 +6,7 @@ import {
   rectangleOutline,
   segmentInCopper,
 } from "./geometry"
+import { orientSignalRoute } from "./orient-signal-route"
 import type {
   CopperRegion,
   SimulationGeometry,
@@ -167,10 +168,18 @@ export function readGeometry(options: SimulationOptions): SimulationGeometry {
       positiveFinite(routePoint.width, "Signal width")
       return routePoint
     })
-    geometry.signals.push(signal)
-    for (let routeIndex = 1; routeIndex < wires.length; routeIndex++) {
-      const start = wires[routeIndex - 1]
-      const end = wires[routeIndex]
+    const oriented = orientSignalRoute(wires, {
+      circuitJson: options.circuitJson,
+      excitation,
+    })
+    const shouldReverse = oriented !== wires
+    geometry.signals.push(
+      shouldReverse ? { ...signal, route: oriented } : signal,
+    )
+    for (let routeIndex = 1; routeIndex < oriented.length; routeIndex++) {
+      const start = oriented[routeIndex - 1]
+      const end = oriented[routeIndex]
+      if (!start || !end) continue
       if (start.x === end.x && start.y === end.y) continue
       const boardMaterial = {
         ...geometry,
