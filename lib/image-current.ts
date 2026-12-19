@@ -17,6 +17,7 @@ export function imageCurrentAt(
       segment.end.x - segment.start.x,
       segment.end.y - segment.start.y,
     )
+    if (length === 0) continue
     const tx = (segment.end.x - segment.start.x) / length
     const ty = (segment.end.y - segment.start.y) / length
     const projection =

@@ -76,6 +76,8 @@ export function flattenRing(
 export function cutoutOutline(cutout: PcbCutout): Point[] {
   if (cutout.shape === "polygon") return cutout.points
   if (cutout.shape === "circle") {
+    if (!Number.isFinite(cutout.center.x) || !Number.isFinite(cutout.center.y))
+      throw new Error("Circular cutouts need finite center coordinates")
     if (!Number.isFinite(cutout.radius) || cutout.radius <= 0)
       throw new Error("Circular cutouts need a finite positive radius")
     return Array.from({ length: 120 }, (_, circleIndex) => ({
@@ -152,6 +154,7 @@ export function segmentInCopper(
     ...geometry.groundRegions.flatMap((region) => [
       region.outer,
       ...region.holes,
+      ...(region.maskCutouts ?? []),
     ]),
   ]
   const dx = segment.end.x - segment.start.x
